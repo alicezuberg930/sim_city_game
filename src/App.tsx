@@ -207,11 +207,12 @@ function App() {
     const city = initializeTiles(20)
     const scene = createScene()
     scene.initializeTerrain(city)
-    scene.start()
     const interval = setInterval(() => {
       city.update()
       scene.update(city)
     }, 1000)
+    scene.start()
+    // add events
     scene.renderer.domElement.addEventListener('wheel', scene.onWheelScroll)
     scene.renderer.domElement.addEventListener('mousedown', scene.onMouseDown)
     scene.renderer.domElement.addEventListener('mouseup', scene.onMouseUp)
@@ -222,7 +223,7 @@ function App() {
       scene.stop()
       scene.renderer.dispose()
       clearInterval(interval)
-      // events
+      // remove events
       scene.renderer.domElement.removeEventListener('wheel', scene.onWheelScroll)
       scene.renderer.domElement.removeEventListener('mousedown', scene.onMouseDown)
       scene.renderer.domElement.removeEventListener('mouseup', scene.onMouseUp)
