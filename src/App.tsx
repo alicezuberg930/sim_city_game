@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import './App.css'
 import { Color, Scene, PerspectiveCamera, WebGLRenderer, BoxGeometry, Mesh, type Object3DEventMap, Vector3, AmbientLight, DirectionalLight, MeshLambertMaterial } from 'three'
 import { DEG_2_GRAD, LEFT_MOUSE_BUTTON, MAX_CAMERA_ELEVATION, MAX_CAMERA_RADIUS, MIN_CAMERA_ELEVATION, MIN_CAMERA_RADIUS, PAN_SENSITIVITY, RIGHT_MOUSE_BUTTON, ROTATION_SENSITIVITY, ZOOM_SENSITIVITY } from './lib/constants'
-import { getHeightBasedOnBuildingType, initializeTiles, type City } from './lib/utils'
+import { initializeTiles, type City } from './lib/utils'
 import { gameAssets } from './lib/assets'
 
 function App() {
