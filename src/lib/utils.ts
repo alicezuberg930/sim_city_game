@@ -1,7 +1,9 @@
 import type { BuildingType } from "../@types/city";
 
+type Tile = { x: number; y: number, building: BuildingType, update: () => void }
+
 const initializeTiles = (size: number) => {
-    const data: { x: number; y: number, building: BuildingType, update: () => void }[][] = []
+    const data: Tile[][] = []
 
     // const initialize = () => {
     // for (let x = 0; x < size; x++) {
@@ -17,7 +19,7 @@ const initializeTiles = (size: number) => {
     // initialize()
 
     for (let x = 0; x < size; x++) {
-        const col: { x: number; y: number, building: BuildingType, update: () => void }[] = []
+        const col: Tile[] = []
         for (let y = 0; y < size; y++) {
             const tile = {
                 x, y, building: 'undeveloped',
@@ -40,11 +42,11 @@ const initializeTiles = (size: number) => {
 
                     }
                 }
-            } as { x: number; y: number, building: BuildingType, update: () => void }
+            } as Tile
             col.push(tile)
         }
         data.push(col)
-    } 
+    }
 
     const update = () => {
         for (let x = 0; x < size; x++) {
@@ -61,7 +63,7 @@ const initializeTiles = (size: number) => {
     }
 }
 
-type CityTile = ReturnType<typeof initializeTiles>
+type City = ReturnType<typeof initializeTiles>
 
 const getHeightBasedOnBuildingType = (type: BuildingType) => {
     switch (type) {
@@ -84,4 +86,4 @@ const getHeightBasedOnBuildingType = (type: BuildingType) => {
     }
 }
 
-export { initializeTiles, type CityTile, getHeightBasedOnBuildingType }
+export { initializeTiles, type City, getHeightBasedOnBuildingType, type Tile }

@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import './App.css'
 import { Color, Scene, PerspectiveCamera, WebGLRenderer, BoxGeometry, Mesh, type Object3DEventMap, Vector3, AmbientLight, DirectionalLight, MeshLambertMaterial } from 'three'
 import { DEG_2_GRAD, LEFT_MOUSE_BUTTON, MAX_CAMERA_ELEVATION, MAX_CAMERA_RADIUS, MIN_CAMERA_ELEVATION, MIN_CAMERA_RADIUS, PAN_SENSITIVITY, RIGHT_MOUSE_BUTTON, ROTATION_SENSITIVITY, ZOOM_SENSITIVITY } from './lib/constants'
-import { getHeightBasedOnBuildingType, initializeTiles, type CityTile } from './lib/utils'
+import { getHeightBasedOnBuildingType, initializeTiles, type City } from './lib/utils'
+import { gameAssets } from './lib/assets'
 
 function App() {
   const isLeftMouseDown = useRef<boolean>(false)
@@ -103,7 +104,7 @@ function App() {
     let terrainMeshes: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>[][] = []
     let buildingMeshes: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>[][] = []
 
-    const initializeTerrain = (city: CityTile) => {
+    const initializeTerrain = (city: City) => {
       scene.clear()
       terrainMeshes = []
       buildingMeshes = []
@@ -113,12 +114,7 @@ function App() {
           // load the mesh/3D object corresponding to the tile at {x,y}
           // add that mesh to the scene & the meshes array
           // grass geometry
-          const grassGeometry = new BoxGeometry(1, 1, 1)
-          const grassMaterial = new MeshLambertMaterial({ color: 0x00aa00 })
-          const grassMesh = new Mesh(grassGeometry, grassMaterial)
-          // grassGeometry.dispose()
-          // grassMaterial.dispose()
-          grassMesh.position.set(x, -0.5, y)
+          const grassMesh = gameAssets.grass(x, y)
           scene.add(grassMesh)
           col.push(grassMesh)
         }
@@ -143,21 +139,17 @@ function App() {
       scene.add(...lights)
     }
 
-    const update = (city: CityTile) => {
+    const update = (city: City) => {
       for (let x = 0; x < city.size; x++) {
         for (let y = 0; y < city.size; y++) {
           // building geometry
           const tile = city.data[x][y]
-          const height = getHeightBasedOnBuildingType(tile.building)
-          const buildingGeometry = new BoxGeometry(1, height, 1)
-          const buildingMaterial = new MeshLambertMaterial({ color: 0x777777 })
-          const buildingMesh = new Mesh(buildingGeometry, buildingMaterial)
-          // buildingGeometry.dispose()
-          // buildingMaterial.dispose()
-          buildingMesh.position.set(x, height / 2, y)
-          if (buildingMeshes[x][y]) scene.remove(buildingMeshes[x][y])
-          scene.add(buildingMesh)
-          buildingMeshes[x][y] = buildingMesh
+          if (tile.building !== 'undeveloped') {
+            const buildingMesh = gameAssets[tile.building](x, y)
+            if (buildingMeshes[x][y]) scene.remove(buildingMeshes[x][y])
+            scene.add(buildingMesh)
+            buildingMeshes[x][y] = buildingMesh
+          }
         }
       }
     }
