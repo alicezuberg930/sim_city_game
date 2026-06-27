@@ -1,6 +1,21 @@
 import { useEffect, useRef } from 'react'
 import './App.css'
-import { Color, Scene, PerspectiveCamera, WebGLRenderer, BoxGeometry, Mesh, type Object3DEventMap, Vector3, AmbientLight, DirectionalLight, MeshLambertMaterial } from 'three'
+import {
+  type Object3DEventMap,
+  Color,
+  Scene,
+  PerspectiveCamera,
+  WebGLRenderer,
+  BoxGeometry,
+  Mesh,
+  Vector3,
+  AmbientLight,
+  DirectionalLight,
+  Object3D,
+  Raycaster,
+  Vector2,
+  MeshLambertMaterial
+} from 'three'
 import { DEG_2_GRAD, LEFT_MOUSE_BUTTON, MAX_CAMERA_ELEVATION, MAX_CAMERA_RADIUS, MIN_CAMERA_ELEVATION, MIN_CAMERA_RADIUS, PAN_SENSITIVITY, RIGHT_MOUSE_BUTTON, ROTATION_SENSITIVITY, ZOOM_SENSITIVITY } from './lib/constants'
 import { initializeTiles, type City } from './lib/utils'
 import { gameAssets } from './lib/assets'
@@ -18,7 +33,7 @@ function App() {
     let prevX = 0
     let prevY = 0
     const Y_AXIS = new Vector3(0, 1, 0)
-    let cameraOrigin = new Vector3()
+    const cameraOrigin = new Vector3()
 
     const updateCameraPosition = () => {
       camera.position.x = cameraRadius * Math.sin(cameraAzimuth * DEG_2_GRAD) * Math.cos(cameraElevation * DEG_2_GRAD)
@@ -101,8 +116,12 @@ function App() {
     renderer.setSize(renderTarget.current!.offsetWidth!, renderTarget.current!.offsetHeight!)
     renderTarget.current!.appendChild(renderer.domElement)
 
+    const raycaster = new Raycaster()
+    const mouse = new Vector2()
+    let selectedObject: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap> | undefined = undefined
+
     let terrainMeshes: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>[][] = []
-    let buildingMeshes: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>[][] = []
+    let buildingMeshes: (Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap> | undefined)[][] = []
 
     const initializeTerrain = (city: City) => {
       scene.clear()
@@ -111,10 +130,11 @@ function App() {
       for (let x = 0; x < city.size; x++) {
         const col: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>[] = []
         for (let y = 0; y < city.size; y++) {
+          const terrainId = city.data[x][y].terrainId
           // load the mesh/3D object corresponding to the tile at {x,y}
           // add that mesh to the scene & the meshes array
           // grass geometry
-          const grassMesh = gameAssets.grass(x, y)
+          const grassMesh = gameAssets[terrainId](x, y)
           scene.add(grassMesh)
           col.push(grassMesh)
         }
@@ -142,13 +162,22 @@ function App() {
     const update = (city: City) => {
       for (let x = 0; x < city.size; x++) {
         for (let y = 0; y < city.size; y++) {
-          // building geometry
-          const tile = city.data[x][y]
-          if (tile.building !== 'undeveloped') {
-            const buildingMesh = gameAssets[tile.building](x, y)
-            if (buildingMeshes[x][y]) scene.remove(buildingMeshes[x][y])
-            scene.add(buildingMesh)
-            buildingMeshes[x][y] = buildingMesh
+          const currentBuildingId = buildingMeshes[x][y]?.userData.id
+          const newBuildingId = city.data[x][y].buildingId
+          // if the player removes the building from the scene
+          if (!newBuildingId && currentBuildingId) {
+            if (buildingMeshes[x][y]) {
+              scene.remove(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
+              buildingMeshes[x][y] = undefined
+            }
+          }
+          // if the data model has changed, update the mesh
+          if (newBuildingId !== currentBuildingId && newBuildingId !== 'undeveloped') {
+            if (buildingMeshes[x][y]) {
+              scene.remove(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
+            }
+            buildingMeshes[x][y] = gameAssets[newBuildingId as keyof typeof gameAssets](x, y)
+            scene.add(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
           }
         }
       }
@@ -156,59 +185,84 @@ function App() {
 
     const draw = () => renderer.render(scene, camera.camera)
 
-    const start = () => renderer.setAnimationLoop(draw)
-
-    const stop = () => renderer.setAnimationLoop(null)
-
-    const onMouseUp = camera.onMouseUp
-
-    const onMouseDown = camera.onMouseDown
-
-    const onMouseMove = camera.onMouseMove
-
-    const onWheelScroll = camera.onWheelScroll
-
-    return {
+    const sceneAPI = {
       scene,
       renderer,
-      start,
-      stop,
-      onMouseDown,
-      onMouseMove,
-      onMouseUp,
-      onWheelScroll,
+      start: () => renderer.setAnimationLoop(draw),
+      stop: () => renderer.setAnimationLoop(null),
+      onMouseDown: (_e: MouseEvent) => { },
+      onMouseMove: camera.onMouseMove,
+      onMouseUp: camera.onMouseUp,
+      onWheelScroll: camera.onWheelScroll,
       initializeTerrain,
-      update
+      update,
+      onSelectObject: undefined as ((object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>) => void) | undefined,
     }
-  }
 
-  // const createGame = (city: CityTile, scene: ReturnType<typeof createScene>) => {
-  //   const game = {
-  //     update() {
-  //       city.update()
-  //       // scene.update(city)
-  //     }
-  //   }
-  //   setInterval(() => {
-  //     game.update()
-  //   }, 1000)
-  // }
+    // const onMouseDown = (e: MouseEvent) => {
+    //   camera.onMouseDown(e)
+
+    //   // from -1 to 1
+    //   mouse.x = (e.clientX / renderer.domElement.clientWidth) * 2 - 1
+    //   mouse.y = -(e.clientY / renderer.domElement.clientHeight) * 2 + 1
+
+    //   raycaster.setFromCamera(mouse, camera.camera)
+    //   // compute the intersection between the array and the object center scene (return an array of intersections sorted by distance from shortest to furthest)
+    //   let intersection = raycaster.intersectObjects(scene.children, false)
+    //   if (intersection.length > 0) {
+    //     if (selectedObject) selectedObject.material.emissive.setHex(0)
+    //     selectedObject = intersection[0].object as Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>
+    //     selectedObject.material.emissive.setHex(0x555555)
+    //     if (onSelectObject) {
+    //       onSelectObject(selectedObject)
+    //     }
+    //   }
+    // }
+
+    sceneAPI.onMouseDown = (e: MouseEvent) => {
+      camera.onMouseDown(e)
+
+      mouse.x = (e.clientX / renderer.domElement.clientWidth) * 2 - 1
+      mouse.y = -(e.clientY / renderer.domElement.clientHeight) * 2 + 1
+
+      raycaster.setFromCamera(mouse, camera.camera)
+      let intersection = raycaster.intersectObjects(scene.children, false)
+
+      if (intersection.length > 0) {
+        if (selectedObject) selectedObject.material.emissive.setHex(0)
+        selectedObject = intersection[0].object as Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>
+        selectedObject.material.emissive.setHex(0x555555)
+
+        // Check the API object's property instead of a local variable
+        if (sceneAPI.onSelectObject) {
+          sceneAPI.onSelectObject(selectedObject)
+        }
+      }
+    }
+
+    return sceneAPI
+  }
 
   useEffect(() => {
     if (!renderTarget.current) return
     const city = initializeTiles(20)
     const scene = createScene()
     scene.initializeTerrain(city)
+    scene.onSelectObject = (object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>) => {
+      const { x, y } = object.userData
+      const tile = city.data[x][y]
+      console.log(tile)
+    }
     const interval = setInterval(() => {
       city.update()
       scene.update(city)
     }, 1000)
     scene.start()
     // add events
-    scene.renderer.domElement.addEventListener('wheel', scene.onWheelScroll)
-    scene.renderer.domElement.addEventListener('mousedown', scene.onMouseDown)
-    scene.renderer.domElement.addEventListener('mouseup', scene.onMouseUp)
-    scene.renderer.domElement.addEventListener('mousemove', scene.onMouseMove)
+    scene.renderer.domElement.addEventListener('wheel', scene.onWheelScroll.bind(scene))
+    scene.renderer.domElement.addEventListener('mousedown', scene.onMouseDown.bind(scene))
+    scene.renderer.domElement.addEventListener('mouseup', scene.onMouseUp.bind(scene))
+    scene.renderer.domElement.addEventListener('mousemove', scene.onMouseMove.bind(scene))
     // window.addEventListener('resize', onResize)
 
     return () => {
@@ -223,7 +277,7 @@ function App() {
       scene.renderer.domElement.remove()
       // window.removeEventListener('resize', onResize)
     }
-  }, [])
+  })
 
   return (
     <>

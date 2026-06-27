@@ -1,6 +1,6 @@
-import type { BuildingType } from "../@types/city";
+import type { BuildingType, TerrainType } from "../@types/city";
 
-type Tile = { x: number; y: number, building: BuildingType, update: () => void }
+type Tile = { x: number; y: number, buildingId: BuildingType, terrainId: TerrainType, update: () => void }
 
 const initializeTiles = (size: number) => {
     const data: Tile[][] = []
@@ -21,29 +21,7 @@ const initializeTiles = (size: number) => {
     for (let x = 0; x < size; x++) {
         const col: Tile[] = []
         for (let y = 0; y < size; y++) {
-            const tile = {
-                x, y, building: 'undeveloped',
-                update() {
-                    const x = Math.random()
-                    if (x < 0.01) {
-                        if (this.building === 'undeveloped') {
-                            this.building = 'small-house'
-                        } else if (this.building === 'small-house') {
-                            this.building = 'large-house'
-                        } else if (this.building === 'large-house') {
-                            this.building = 'small-apartment'
-                        } else if (this.building === 'small-apartment') {
-                            this.building = 'large-apartment'
-                        } else if (this.building === 'large-apartment') {
-                            this.building = 'small-skyscraper'
-                        } else if (this.building === 'small-skyscraper') {
-                            this.building = 'large-skyscraper'
-                        }
-
-                    }
-                }
-            } as Tile
-            col.push(tile)
+            col.push(createTile(x, y))
         }
         data.push(col)
     }
@@ -61,6 +39,31 @@ const initializeTiles = (size: number) => {
         data,
         update
     }
+}
+
+const createTile = (x: number, y: number) => {
+    return {
+        x, y, buildingId: 'undeveloped', terrainId: 'grass',
+        update() {
+            const x = Math.random()
+            if (x < 0.01) {
+                if (this.buildingId === 'undeveloped') {
+                    this.buildingId = 'small-house'
+                } else if (this.buildingId === 'small-house') {
+                    this.buildingId = 'large-house'
+                } else if (this.buildingId === 'large-house') {
+                    this.buildingId = 'small-apartment'
+                } else if (this.buildingId === 'small-apartment') {
+                    this.buildingId = 'large-apartment'
+                } else if (this.buildingId === 'large-apartment') {
+                    this.buildingId = 'small-skyscraper'
+                } else if (this.buildingId === 'small-skyscraper') {
+                    this.buildingId = 'large-skyscraper'
+                }
+
+            }
+        }
+    } as Tile
 }
 
 type City = ReturnType<typeof initializeTiles>

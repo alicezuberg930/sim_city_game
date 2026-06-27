@@ -5,3 +5,5 @@
 // Tier 5: Small skyscraper.
 // Tier 6: Large, fully developed skyscraper
 export type BuildingType = 'small-house' | 'large-house' | 'small-apartment' | 'large-apartment' | 'small-skyscraper' | 'large-skyscraper' | 'undeveloped'
+
+export type TerrainType = 'grass'
