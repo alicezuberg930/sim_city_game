@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import {
   type Object3DEventMap,
@@ -19,11 +19,13 @@ import {
 import { DEG_2_GRAD, LEFT_MOUSE_BUTTON, MAX_CAMERA_ELEVATION, MAX_CAMERA_RADIUS, MIN_CAMERA_ELEVATION, MIN_CAMERA_RADIUS, PAN_SENSITIVITY, RIGHT_MOUSE_BUTTON, ROTATION_SENSITIVITY, ZOOM_SENSITIVITY } from './lib/constants'
 import { initializeTiles, type City } from './lib/utils'
 import { gameAssets } from './lib/assets'
+import type { BuildingType, Tool } from './@types/city'
 
 function App() {
   const isLeftMouseDown = useRef<boolean>(false)
   const isRightMouseDown = useRef<boolean>(false)
   const renderTarget = useRef<HTMLDivElement | null>(null)
+  const [activeTool, setActiveTool] = useState<Tool | null>(null)
 
   const setupCamera = (renderTarget: HTMLDivElement) => {
     const camera = new PerspectiveCamera(75, renderTarget.offsetWidth! / renderTarget.offsetHeight!, 0.1, 1000)
@@ -199,26 +201,6 @@ function App() {
       onSelectObject: undefined as ((object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>) => void) | undefined,
     }
 
-    // const onMouseDown = (e: MouseEvent) => {
-    //   camera.onMouseDown(e)
-
-    //   // from -1 to 1
-    //   mouse.x = (e.clientX / renderer.domElement.clientWidth) * 2 - 1
-    //   mouse.y = -(e.clientY / renderer.domElement.clientHeight) * 2 + 1
-
-    //   raycaster.setFromCamera(mouse, camera.camera)
-    //   // compute the intersection between the array and the object center scene (return an array of intersections sorted by distance from shortest to furthest)
-    //   let intersection = raycaster.intersectObjects(scene.children, false)
-    //   if (intersection.length > 0) {
-    //     if (selectedObject) selectedObject.material.emissive.setHex(0)
-    //     selectedObject = intersection[0].object as Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>
-    //     selectedObject.material.emissive.setHex(0x555555)
-    //     if (onSelectObject) {
-    //       onSelectObject(selectedObject)
-    //     }
-    //   }
-    // }
-
     sceneAPI.onMouseDown = (e: MouseEvent) => {
       camera.onMouseDown(e)
 
@@ -245,13 +227,25 @@ function App() {
 
   useEffect(() => {
     if (!renderTarget.current) return
-    const city = initializeTiles(20)
+    const city = initializeTiles(40)
     const scene = createScene()
     scene.initializeTerrain(city)
     scene.onSelectObject = (object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>) => {
       const { x, y } = object.userData
       const tile = city.data[x][y]
-      console.log(tile)
+      console.log(activeTool)
+      if (activeTool === 'bulldoze') {
+        // remove existing building
+        tile.buildingId = 'undeveloped'
+      } else if (tile.buildingId === 'undeveloped') {
+        // place building
+        if (activeTool === 'residential') {
+          tile.buildingId = 'small-house'
+        } else {
+          tile.buildingId = activeTool as BuildingType
+        }
+        scene.update(city)
+      }
     }
     const interval = setInterval(() => {
       city.update()
@@ -279,14 +273,27 @@ function App() {
     }
   })
 
+  const toolbar = [
+    { className: 'ui-button', onClick: () => setActiveTool('residential'), name: 'Residential' },
+    { className: 'ui-button', onClick: () => setActiveTool('bulldoze'), name: 'Bulldoze' },
+    { className: 'ui-button', onClick: () => setActiveTool('commercial'), name: 'Commercial' },
+    { className: 'ui-button', onClick: () => setActiveTool('industrial'), name: 'Industrial' },
+    { className: 'ui-button', onClick: () => setActiveTool('road'), name: 'Road' },
+  ]
+
   return (
-    <>
+    <main>
+      <div className='ui-toolbar'>
+        {toolbar.map(({ onClick, className, name }) => (
+          <button key={name} onClick={onClick} className={className}>{name}</button>
+        ))}
+      </div>
       <div
         onContextMenu={(e) => e.preventDefault()}
         className='render-target'
         ref={renderTarget}
       />
-    </>
+    </main>
   )
 }
 

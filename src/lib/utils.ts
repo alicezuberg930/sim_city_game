@@ -45,23 +45,22 @@ const createTile = (x: number, y: number) => {
     return {
         x, y, buildingId: 'undeveloped', terrainId: 'grass',
         update() {
-            const x = Math.random()
-            if (x < 0.01) {
-                if (this.buildingId === 'undeveloped') {
-                    this.buildingId = 'small-house'
-                } else if (this.buildingId === 'small-house') {
-                    this.buildingId = 'large-house'
-                } else if (this.buildingId === 'large-house') {
-                    this.buildingId = 'small-apartment'
-                } else if (this.buildingId === 'small-apartment') {
-                    this.buildingId = 'large-apartment'
-                } else if (this.buildingId === 'large-apartment') {
-                    this.buildingId = 'small-skyscraper'
-                } else if (this.buildingId === 'small-skyscraper') {
-                    this.buildingId = 'large-skyscraper'
-                }
-
-            }
+            // const x = Math.random()
+            // if (x < 0.01) {
+            //     if (this.buildingId === 'undeveloped') {
+            //         this.buildingId = 'small-house'
+            //     } else if (this.buildingId === 'small-house') {
+            //         this.buildingId = 'large-house'
+            //     } else if (this.buildingId === 'large-house') {
+            //         this.buildingId = 'small-apartment'
+            //     } else if (this.buildingId === 'small-apartment') {
+            //         this.buildingId = 'large-apartment'
+            //     } else if (this.buildingId === 'large-apartment') {
+            //         this.buildingId = 'small-skyscraper'
+            //     } else if (this.buildingId === 'small-skyscraper') {
+            //         this.buildingId = 'large-skyscraper'
+            //     }
+            // }
         }
     } as Tile
 }

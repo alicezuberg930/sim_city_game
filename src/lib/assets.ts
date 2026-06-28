@@ -70,6 +70,37 @@ const gameAssets = {
         buildingMesh.position.set(x, 8 / 2, y)
         return buildingMesh
     },
+
+    'commercial': (x: number, y: number) => {
+        const commercialGeometry = new BoxGeometry(1, 2, 1)
+        const commercialMaterial = new MeshLambertMaterial({ color: 0x11bda9 })
+        const commercialMesh = new Mesh(commercialGeometry, commercialMaterial)
+        commercialMesh.userData = {
+            id: 'commercial', x, y
+        }
+        commercialMesh.position.set(x, 1, y)
+        return commercialMesh
+    },
+    'industrial': (x: number, y: number) => {
+        const industrialGeometry = new BoxGeometry(1, 2, 1)
+        const industrialMaterial = new MeshLambertMaterial({ color: 0x11bda9 })
+        const industrialMesh = new Mesh(industrialGeometry, industrialMaterial)
+        industrialMesh.userData = {
+            id: 'industrial', x, y
+        }
+        industrialMesh.position.set(x, 1, y)
+        return industrialMesh
+    },
+    'road': (x: number, y: number) => {
+        const roadGeometry = new BoxGeometry(1, 0.2, 1)
+        const roadMaterial = new MeshLambertMaterial({ color: 0x11bda9 })
+        const roadMesh = new Mesh(roadGeometry, roadMaterial)
+        roadMesh.userData = {
+            id: 'road', x, y
+        }
+        roadMesh.position.set(x, 0.1, y)
+        return roadMesh
+    },
 }
 
 export { gameAssets }
