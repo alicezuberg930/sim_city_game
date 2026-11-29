@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import './App.css'
 import {
   type Object3DEventMap,
@@ -14,18 +14,21 @@ import {
   Object3D,
   Raycaster,
   Vector2,
-  MeshLambertMaterial
+  MeshLambertMaterial,
+  PCFSoftShadowMap,
+  CameraHelper
 } from 'three'
 import { DEG_2_GRAD, LEFT_MOUSE_BUTTON, MAX_CAMERA_ELEVATION, MAX_CAMERA_RADIUS, MIN_CAMERA_ELEVATION, MIN_CAMERA_RADIUS, PAN_SENSITIVITY, RIGHT_MOUSE_BUTTON, ROTATION_SENSITIVITY, ZOOM_SENSITIVITY } from './lib/constants'
 import { initializeTiles, type City } from './lib/utils'
-import { gameAssets } from './lib/assets'
-import type { BuildingType, Tool } from './@types/city'
+import { createAssetInstance, terrainAssets } from './lib/assets'
+import type { Tool } from './@types/city'
+import buildingFactory from './lib/building'
 
 function App() {
   const isLeftMouseDown = useRef<boolean>(false)
   const isRightMouseDown = useRef<boolean>(false)
   const renderTarget = useRef<HTMLDivElement | null>(null)
-  const [activeTool, setActiveTool] = useState<Tool | null>(null)
+  const activeTool = useRef<Tool | null>(null)
 
   const setupCamera = (renderTarget: HTMLDivElement) => {
     const camera = new PerspectiveCamera(75, renderTarget.offsetWidth! / renderTarget.offsetHeight!, 0.1, 1000)
@@ -114,8 +117,11 @@ function App() {
     const camera = setupCamera(renderTarget.current!)
 
     const renderer = new WebGLRenderer({ antialias: true })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(renderTarget.current!.offsetWidth!, renderTarget.current!.offsetHeight!)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setClearColor(0x000000, 0)
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = PCFSoftShadowMap
     renderTarget.current!.appendChild(renderer.domElement)
 
     const raycaster = new Raycaster()
@@ -136,50 +142,57 @@ function App() {
           // load the mesh/3D object corresponding to the tile at {x,y}
           // add that mesh to the scene & the meshes array
           // grass geometry
-          const grassMesh = gameAssets[terrainId](x, y)
+          const grassMesh = terrainAssets[terrainId](x, y)
+          grassMesh.receiveShadow = true
           scene.add(grassMesh)
           col.push(grassMesh)
         }
         terrainMeshes.push(col)
         buildingMeshes.push([...Array(city.size)])
       }
-      setupLightings()
+      setupLightings(city.size)
     }
 
-    const setupLightings = () => {
-      const lights = [
-        new AmbientLight(0xffffff, .2),
-        new DirectionalLight(0xffffff, .3),
-        new DirectionalLight(0xffffff, .3),
-        new DirectionalLight(0xffffff, .3),
-      ]
-
-      lights[1].position.set(0, 1, 0)
-      lights[2].position.set(1, 1, 0)
-      lights[3].position.set(0, 1, 1)
-
-      scene.add(...lights)
+    const setupLightings = (mapSize: number) => {
+      const center = (mapSize - 1) / 2
+      // A diagonal view needs extra shadow-camera width to cover the map's corners.
+      const shadowHalfSize = (mapSize * Math.SQRT2) / 2
+      const sun = new DirectionalLight(0xffffff, 1)
+      sun.position.set(center + mapSize, mapSize, center + mapSize)
+      sun.target.position.set(center, 0, center)
+      sun.castShadow = true
+      sun.shadow.camera.left = -shadowHalfSize
+      sun.shadow.camera.right = shadowHalfSize
+      sun.shadow.camera.top = shadowHalfSize
+      sun.shadow.camera.bottom = -shadowHalfSize
+      sun.shadow.mapSize.width = 1024
+      sun.shadow.mapSize.height = 1024
+      sun.shadow.camera.near = 0.5
+      sun.shadow.camera.far = mapSize * 3
+      sun.shadow.camera.updateProjectionMatrix()
+      scene.add(sun, sun.target)
+      scene.add(new AmbientLight(0xffffff, 0.3))
+      const helper = new CameraHelper(sun.shadow.camera)
+      scene.add(helper)
     }
 
     const update = (city: City) => {
       for (let x = 0; x < city.size; x++) {
         for (let y = 0; y < city.size; y++) {
-          const currentBuildingId = buildingMeshes[x][y]?.userData.id
-          const newBuildingId = city.data[x][y].buildingId
-          // if the player removes the building from the scene
-          if (!newBuildingId && currentBuildingId) {
-            if (buildingMeshes[x][y]) {
-              scene.remove(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
-              buildingMeshes[x][y] = undefined
-            }
+          const existingBuildingMesh = buildingMeshes[x][y]
+          const tile = city.data[x][y]
+          if (existingBuildingMesh && !tile.building) {
+            scene.remove(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
+            buildingMeshes[x][y] = undefined
           }
-          // if the data model has changed, update the mesh
-          if (newBuildingId !== currentBuildingId && newBuildingId !== 'undeveloped') {
-            if (buildingMeshes[x][y]) {
-              scene.remove(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
-            }
-            buildingMeshes[x][y] = gameAssets[newBuildingId as keyof typeof gameAssets](x, y)
+
+          if (tile.building && tile.building.isUpdated) {
+            scene.remove(existingBuildingMesh as Object3D<Object3DEventMap>)
+            buildingMeshes[x][y] = createAssetInstance(tile.building.id, x, y, tile.building)
+            buildingMeshes[x][y]!.castShadow = true
+            buildingMeshes[x][y]!.receiveShadow = true
             scene.add(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
+            tile.building.isUpdated = false
           }
         }
       }
@@ -233,19 +246,16 @@ function App() {
     scene.onSelectObject = (object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>) => {
       const { x, y } = object.userData
       const tile = city.data[x][y]
-      console.log(activeTool)
-      if (activeTool === 'bulldoze') {
+      const tool = activeTool.current
+      if (tool === 'bulldoze') {
         // remove existing building
-        tile.buildingId = 'undeveloped'
-      } else if (tile.buildingId === 'undeveloped') {
+        tile.building = undefined
+      } else if (tile.building === undefined) {
         // place building
-        if (activeTool === 'residential') {
-          tile.buildingId = 'small-house'
-        } else {
-          tile.buildingId = activeTool as BuildingType
-        }
-        scene.update(city)
+        if (tool === undefined) return
+        tile.building = buildingFactory[tool!]()
       }
+      scene.update(city)
     }
     const interval = setInterval(() => {
       city.update()
@@ -253,10 +263,10 @@ function App() {
     }, 1000)
     scene.start()
     // add events
-    scene.renderer.domElement.addEventListener('wheel', scene.onWheelScroll.bind(scene))
-    scene.renderer.domElement.addEventListener('mousedown', scene.onMouseDown.bind(scene))
-    scene.renderer.domElement.addEventListener('mouseup', scene.onMouseUp.bind(scene))
-    scene.renderer.domElement.addEventListener('mousemove', scene.onMouseMove.bind(scene))
+    scene.renderer.domElement.addEventListener('wheel', scene.onWheelScroll)
+    scene.renderer.domElement.addEventListener('mousedown', scene.onMouseDown)
+    scene.renderer.domElement.addEventListener('mouseup', scene.onMouseUp)
+    scene.renderer.domElement.addEventListener('mousemove', scene.onMouseMove)
     // window.addEventListener('resize', onResize)
 
     return () => {
@@ -271,14 +281,14 @@ function App() {
       scene.renderer.domElement.remove()
       // window.removeEventListener('resize', onResize)
     }
-  })
+  }, [])
 
   const toolbar = [
-    { className: 'ui-button', onClick: () => setActiveTool('residential'), name: 'Residential' },
-    { className: 'ui-button', onClick: () => setActiveTool('bulldoze'), name: 'Bulldoze' },
-    { className: 'ui-button', onClick: () => setActiveTool('commercial'), name: 'Commercial' },
-    { className: 'ui-button', onClick: () => setActiveTool('industrial'), name: 'Industrial' },
-    { className: 'ui-button', onClick: () => setActiveTool('road'), name: 'Road' },
+    { className: 'ui-button', onClick: () => { activeTool.current = 'residential' }, name: 'Residential' },
+    { className: 'ui-button', onClick: () => { activeTool.current = 'bulldoze' }, name: 'Bulldoze' },
+    { className: 'ui-button', onClick: () => { activeTool.current = 'commercial' }, name: 'Commercial' },
+    { className: 'ui-button', onClick: () => { activeTool.current = 'industrial' }, name: 'Industrial' },
+    { className: 'ui-button', onClick: () => { activeTool.current = 'road' }, name: 'Road' },
   ]
 
   return (

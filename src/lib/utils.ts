@@ -1,6 +1,10 @@
-import type { BuildingType, TerrainType } from "../@types/city";
+import type { Building, TerrainType } from "../@types/city";
 
-type Tile = { x: number; y: number, buildingId: BuildingType, terrainId: TerrainType, update: () => void }
+type Tile = {
+    x: number; y: number,
+    building: Building | undefined,
+    terrainId: TerrainType, update: () => void
+}
 
 const initializeTiles = (size: number) => {
     const data: Tile[][] = []
@@ -43,22 +47,23 @@ const initializeTiles = (size: number) => {
 
 const createTile = (x: number, y: number) => {
     return {
-        x, y, buildingId: 'undeveloped', terrainId: 'grass',
+        x, y, terrainId: 'grass',
+        building: undefined,
         update() {
             // const x = Math.random()
             // if (x < 0.01) {
-            //     if (this.buildingId === 'undeveloped') {
-            //         this.buildingId = 'small-house'
-            //     } else if (this.buildingId === 'small-house') {
-            //         this.buildingId = 'large-house'
-            //     } else if (this.buildingId === 'large-house') {
-            //         this.buildingId = 'small-apartment'
-            //     } else if (this.buildingId === 'small-apartment') {
-            //         this.buildingId = 'large-apartment'
-            //     } else if (this.buildingId === 'large-apartment') {
-            //         this.buildingId = 'small-skyscraper'
-            //     } else if (this.buildingId === 'small-skyscraper') {
-            //         this.buildingId = 'large-skyscraper'
+            //     if (this.building === 'undeveloped') {
+            //         this.building = 'small-house'
+            //     } else if (this.building === 'small-house') {
+            //         this.building = 'large-house'
+            //     } else if (this.building === 'large-house') {
+            //         this.building = 'small-apartment'
+            //     } else if (this.building === 'small-apartment') {
+            //         this.building = 'large-apartment'
+            //     } else if (this.building === 'large-apartment') {
+            //         this.building = 'small-skyscraper'
+            //     } else if (this.building === 'small-skyscraper') {
+            //         this.building = 'large-skyscraper'
             //     }
             // }
         }
@@ -67,25 +72,4 @@ const createTile = (x: number, y: number) => {
 
 type City = ReturnType<typeof initializeTiles>
 
-const getHeightBasedOnBuildingType = (type: BuildingType) => {
-    switch (type) {
-        case 'undeveloped':
-            return 0
-        case 'small-house':
-            return 1
-        case 'large-house':
-            return 2
-        case 'small-apartment':
-            return 3
-        case 'large-apartment':
-            return 4
-        case 'small-skyscraper':
-            return 5
-        case 'large-skyscraper':
-            return 8
-        default:
-            return 0
-    }
-}
-
-export { initializeTiles, type City, getHeightBasedOnBuildingType, type Tile }
+export { initializeTiles, type City, type Tile }

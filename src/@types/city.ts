@@ -4,8 +4,10 @@
 // Tier 4: Large apartment block.
 // Tier 5: Small skyscraper.
 // Tier 6: Large, fully developed skyscraper
-export type BuildingType = 'small-house' | 'large-house' | 'small-apartment' | 'large-apartment' | 'small-skyscraper' | 'large-skyscraper' | 'undeveloped' | 'commercial' | 'industrial' | 'road'
+export type BuildingType = 'residential' | 'commercial' | 'industrial' | 'road'
 
 export type TerrainType = 'grass'
 
 export type Tool = 'bulldoze' | 'residential' | 'commercial' | 'industrial' | 'road'
+
+export type Building = { id: BuildingType, height: number, update: () => void, isUpdated: boolean }
