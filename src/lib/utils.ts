@@ -1,5 +1,11 @@
 import type { Tile } from "../@types/tile";
 import { createTile } from "./tile";
+import { type ClassValue, clsx } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+const cn = (...inputs: ClassValue[]) => {
+    return twMerge(clsx(inputs))
+}
 
 const createCity = (size: number) => {
     const data: Tile[][] = []
@@ -39,4 +45,4 @@ const createCity = (size: number) => {
 }
 type City = ReturnType<typeof createCity>
 
-export { createCity, type City, type Tile }
+export { createCity, type City, type Tile, cn }

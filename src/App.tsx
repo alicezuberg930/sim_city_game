@@ -1,17 +1,21 @@
-import { useEffect, useRef } from 'react'
-import './App.css'
+import { useEffect, useRef, useState } from 'react'
 import {
   type Object3DEventMap,
+  type WebGLRenderer,
   BoxGeometry,
   Mesh,
   MeshLambertMaterial,
 } from 'three'
-import { createCity } from './lib/utils'
+import { createCity } from '@/lib/utils'
 import type { Tool } from './@types/city'
-import buildingFactory from './lib/building'
-import { createScene } from './lib/scene'
+import buildingFactory from '@/lib/building'
+import { createScene } from '@/lib/scene'
+import { Button } from './components/ui/button'
+import { PerformanceMonitor } from './components/performance-monitor'
+import { Pause } from 'lucide-react'
 
 function App() {
+  const [renderer, setRenderer] = useState<WebGLRenderer | null>(null)
   const isLeftMouseDown = useRef<boolean>(false)
   const isRightMouseDown = useRef<boolean>(false)
   const renderTarget = useRef<HTMLDivElement>(null)
@@ -32,7 +36,8 @@ function App() {
       tile.building = undefined
     } else if (!tile.building) {
       // place building
-      tile.building = buildingFactory[tool!]()
+      if (!tool) return
+      tile.building = buildingFactory[tool]()
     }
     scene.current.update(city.current)
   }
@@ -41,6 +46,7 @@ function App() {
 
   const onMouseDown = (e: MouseEvent) => {
     if (!scene.current) return
+    // if the left mouse button is clicked, use the active tool on the selected object
     if (e.button === 0) {
       const selectedObject = scene.current.getSelectedObject(e)
       useActiveTool(selectedObject)
@@ -50,6 +56,10 @@ function App() {
         const tile = city.current.data[x][y]
         console.log(JSON.stringify(tile))
       }
+    }
+    // if the right mouse button is clicked, move the camera
+    if (e.button === 2) {
+      scene.current.cameraManager.onMouseDown(e)
     }
   }
 
@@ -73,22 +83,8 @@ function App() {
     // create a city and a scene, and initialize the terrain
     city.current = createCity(40)
     scene.current = createScene(renderTarget, isLeftMouseDown, isRightMouseDown)
+    setRenderer(scene.current.renderer)
     scene.current.initializeTerrain(city.current)
-    // handle object selection
-    // scene.onSelectObject = (object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>) => {
-    //   const { x, y } = object.userData
-    //   const tile = city.data[x][y]
-    //   const tool = activeTool.current
-    //   if (tool === 'bulldoze') {
-    //     // remove existing building
-    //     tile.building = undefined
-    //   } else if (tile.building === undefined) {
-    //     // place building
-    //     if (tool === undefined) return
-    //     tile.building = buildingFactory[tool!]()
-    //   }
-    //   scene.update(city)
-    // }
 
     // update the city every second
     const interval = setInterval(() => {
@@ -110,6 +106,7 @@ function App() {
       if (!scene.current || !city.current) return
       scene.current.stop()
       scene.current.renderer.dispose()
+      setRenderer(null)
       clearInterval(interval)
       // remove events
       scene.current.renderer.domElement.removeEventListener('wheel', scene.current.cameraManager.onWheelScroll, false)
@@ -123,27 +120,32 @@ function App() {
   }, [])
 
   const toolbar = [
-    { className: 'ui-button', onClick: () => { activeTool.current = 'select' }, name: 'Select' },
-    { className: 'ui-button', onClick: () => { activeTool.current = 'residential' }, name: 'Residential' },
-    { className: 'ui-button', onClick: () => { activeTool.current = 'bulldoze' }, name: 'Bulldoze' },
-    { className: 'ui-button', onClick: () => { activeTool.current = 'commercial' }, name: 'Commercial' },
-    { className: 'ui-button', onClick: () => { activeTool.current = 'industrial' }, name: 'Industrial' },
-    { className: 'ui-button', onClick: () => { activeTool.current = 'road' }, name: 'Road' },
+    { onClick: () => { activeTool.current = 'select' }, name: 'Select' },
+    { onClick: () => { activeTool.current = 'residential' }, name: 'Residential' },
+    { onClick: () => { activeTool.current = 'bulldoze' }, name: 'Bulldoze' },
+    { onClick: () => { activeTool.current = 'commercial' }, name: 'Commercial' },
+    { onClick: () => { activeTool.current = 'industrial' }, name: 'Industrial' },
+    { onClick: () => { activeTool.current = 'road' }, name: 'Road' },
   ]
 
   return (
-    <main>
-      <div className='ui-toolbar'>
-        <button className='ui-button' ref={pauseRef}>Pause</button>
-        {toolbar.map(({ onClick, className, name }) => (
-          <button key={name} onClick={onClick} className={className}>{name}</button>
+    <main className="font-mono">
+      <div className='bottom-0 left-0 fixed z-50 flex gap-2 p-2 rounded-md bg-white/50 shadow-lg backdrop-blur'>
+        <Button className='ui-button' ref={pauseRef}>
+          <Pause />
+        </Button>
+        {toolbar.map(({ onClick, name }) => (
+          <Button key={name} onClick={onClick}>
+            {name}
+          </Button>
         ))}
       </div>
       <div
         onContextMenu={(e) => e.preventDefault()}
-        className='render-target'
+        className='w-full h-screen'
         ref={renderTarget}
       />
+      <PerformanceMonitor renderer={renderer} scene={scene.current?.scene ?? null} />
     </main>
   )
 }

@@ -1,4 +1,4 @@
-import type { Building, Tool } from "../@types/city"
+import type { Building, Tool } from "@/@types/city"
 
 export default {
     'residential': () => {
