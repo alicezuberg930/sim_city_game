@@ -1,12 +1,7 @@
-import type { Building, TerrainType } from "../@types/city";
+import type { Tile } from "../@types/tile";
+import { createTile } from "./tile";
 
-type Tile = {
-    x: number; y: number,
-    building: Building | undefined,
-    terrainId: TerrainType, update: () => void
-}
-
-const initializeTiles = (size: number) => {
+const createCity = (size: number) => {
     const data: Tile[][] = []
 
     // const initialize = () => {
@@ -30,46 +25,18 @@ const initializeTiles = (size: number) => {
         data.push(col)
     }
 
-    const update = () => {
-        for (let x = 0; x < size; x++) {
-            for (let y = 0; y < size; y++) {
-                data[x][y].update()
-            }
-        }
-    }
-
     return {
         size,
         data,
-        update
+        update() {
+            for (let x = 0; x < size; x++) {
+                for (let y = 0; y < size; y++) {
+                    data[x][y].building?.update()
+                }
+            }
+        }
     }
 }
+type City = ReturnType<typeof createCity>
 
-const createTile = (x: number, y: number) => {
-    return {
-        x, y, terrainId: 'grass',
-        building: undefined,
-        update() {
-            // const x = Math.random()
-            // if (x < 0.01) {
-            //     if (this.building === 'undeveloped') {
-            //         this.building = 'small-house'
-            //     } else if (this.building === 'small-house') {
-            //         this.building = 'large-house'
-            //     } else if (this.building === 'large-house') {
-            //         this.building = 'small-apartment'
-            //     } else if (this.building === 'small-apartment') {
-            //         this.building = 'large-apartment'
-            //     } else if (this.building === 'large-apartment') {
-            //         this.building = 'small-skyscraper'
-            //     } else if (this.building === 'small-skyscraper') {
-            //         this.building = 'large-skyscraper'
-            //     }
-            // }
-        }
-    } as Tile
-}
-
-type City = ReturnType<typeof initializeTiles>
-
-export { initializeTiles, type City, type Tile }
+export { createCity, type City, type Tile }
