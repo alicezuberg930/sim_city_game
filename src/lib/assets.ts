@@ -1,10 +1,48 @@
-import { BoxGeometry, Mesh, MeshLambertMaterial } from "three"
+import { BoxGeometry, Mesh, MeshLambertMaterial, MirroredRepeatWrapping, RepeatWrapping, SRGBColorSpace, Texture, TextureLoader, type TextureEventMap } from "three"
 import type { Building, BuildingType } from "../@types/city"
+
+const cube = new BoxGeometry(1, 1, 1);
+
+let loader = new TextureLoader();
+
+const loadTexture = (textureName: string) => {
+    const tex = loader.load(textureName)
+    tex.colorSpace = SRGBColorSpace
+    tex.wrapS = RepeatWrapping;
+    tex.wrapT = MirroredRepeatWrapping;
+    tex.repeat.set(1, 1);
+    return tex;
+}
+
+/* Texture library */
+// Credit: https://opengameart.org/content/free-urban-textures-buildings-apartments-shop-fronts
+const textures: Record<string, Texture<HTMLImageElement, TextureEventMap>> = {
+    'grass': loadTexture('/textures/grass.png'),
+    'residential1': loadTexture('/textures/residential1.png'),
+    'residential2': loadTexture('/textures/residential2.png'),
+    'residential3': loadTexture('/textures/residential3.png'),
+    'commercial1': loadTexture('/textures/commercial1.png'),
+    'commercial2': loadTexture('/textures/commercial2.png'),
+    'commercial3': loadTexture('/textures/commercial3.png'),
+    'industrial1': loadTexture('/textures/industrial1.png'),
+    'industrial2': loadTexture('/textures/industrial2.png'),
+    'industrial3': loadTexture('/textures/industrial3.png')
+};
+
+const getTopMaterial = () => {
+    return new MeshLambertMaterial({ color: 0x555555 })
+}
+
+const getSideMaterial = (textureName: string) => {
+    return new MeshLambertMaterial({ map: textures[textureName].clone() })
+}
+
 const terrainAssets = {
     'grass': (x: number, y: number) => {
         const grassGeometry = new BoxGeometry(1, 1, 1)
-        const grassMaterial = new MeshLambertMaterial({ color: 0x00aa00 })
-        const grassMesh = new Mesh(grassGeometry, grassMaterial)
+        const material = getSideMaterial('grass')
+        const grassMesh = new Mesh(grassGeometry, material)
+        grassMesh.receiveShadow = true
         grassMesh.userData = {
             id: 'grass', x, y
         }
@@ -14,17 +52,7 @@ const terrainAssets = {
 }
 
 const buildingAssets = {
-    'residential': (x: number, y: number, data: Building) => {
-        const buildingGeometry = new BoxGeometry(1, 1, 1)
-        const buildingMaterial = new MeshLambertMaterial({ color: 0x1245ff })
-        const buildingMesh = new Mesh(buildingGeometry, buildingMaterial)
-        buildingMesh.userData = {
-            id: 'residential', x, y, data
-        }
-        buildingMesh.scale.set(1, data.height, 1)
-        buildingMesh.position.set(x, data.height / 2, y)
-        return buildingMesh
-    },
+    'residential': (x: number, y: number, data: Building) => createZoneMesh(x, y, data),
     // 'small-house': (x: number, y: number) => {
     //     const buildingGeometry = new BoxGeometry(1, 1, 1)
     //     const buildingMaterial = new MeshLambertMaterial({ color: 0x1245ff })
@@ -86,28 +114,8 @@ const buildingAssets = {
     //     return buildingMesh
     // },
 
-    'commercial': (x: number, y: number, data: Building) => {
-        const commercialGeometry = new BoxGeometry(1, 2, 1)
-        const commercialMaterial = new MeshLambertMaterial({ color: 0x11bda9 })
-        const commercialMesh = new Mesh(commercialGeometry, commercialMaterial)
-        commercialMesh.userData = {
-            id: 'commercial', x, y, data
-        }
-        commercialMesh.scale.set(1, data.height, 1)
-        commercialMesh.position.set(x, data.height, y)
-        return commercialMesh
-    },
-    'industrial': (x: number, y: number, data: Building) => {
-        const industrialGeometry = new BoxGeometry(1, 2, 1)
-        const industrialMaterial = new MeshLambertMaterial({ color: 0x11bda9 })
-        const industrialMesh = new Mesh(industrialGeometry, industrialMaterial)
-        industrialMesh.userData = {
-            id: 'industrial', x, y, data
-        }
-        industrialMesh.scale.set(1, data.height, 1)
-        industrialMesh.position.set(x, data.height, y)
-        return industrialMesh
-    },
+    'commercial': (x: number, y: number, data: Building) => createZoneMesh(x, y, data),
+    'industrial': (x: number, y: number, data: Building) => createZoneMesh(x, y, data),
     'road': (x: number, y: number) => {
         const roadGeometry = new BoxGeometry(1, 0.2, 1)
         const roadMaterial = new MeshLambertMaterial({ color: 0x11bda9 })
@@ -115,7 +123,8 @@ const buildingAssets = {
         roadMesh.userData = {
             id: 'road', x, y
         }
-        roadMesh.position.set(x, 0.1, y)
+        roadMesh.scale.set(1, 0.02, 1)
+        roadMesh.position.set(x, 0.01, y)
         return roadMesh
     },
 }
@@ -127,4 +136,19 @@ const createAssetInstance = (assetId: BuildingType, x: number, y: number, data: 
     return buildingAssets[assetId](x, y, data)
 }
 
-export { terrainAssets, createAssetInstance }
+const createZoneMesh = (x: number, y: number, data: Building) => {
+    const textureName = data.type! + data.style!
+    const topMaterial = getTopMaterial()
+    const sideMaterial = getSideMaterial(textureName)
+    let materialArray = [sideMaterial, sideMaterial, topMaterial, topMaterial, sideMaterial, sideMaterial]
+    let mesh = new Mesh(cube, materialArray)
+    mesh.userData = { x, y };
+    mesh.scale.set(0.8, (data.height - 0.95) / 2, 0.8);
+    mesh.material.forEach(material => material.map?.repeat.set(1, data.height - 1));
+    mesh.position.set(x, (data.height - 0.95) / 4, y);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+}
+
+export { terrainAssets, createAssetInstance, createZoneMesh }

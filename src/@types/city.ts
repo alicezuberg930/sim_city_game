@@ -10,4 +10,4 @@ export type TerrainType = 'grass'
 
 export type Tool = 'bulldoze' | 'residential' | 'commercial' | 'industrial' | 'road'
 
-export type Building = { id: BuildingType, height: number, update: () => void, isUpdated: boolean }
+export type Building = { id: BuildingType, height: number, update: () => void, isUpdated: boolean, type?: BuildingType, style?: number }

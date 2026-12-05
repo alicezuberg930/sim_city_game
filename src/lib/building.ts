@@ -4,7 +4,9 @@ export default {
     'residential': () => {
         return {
             id: 'residential',
-            height: 1,
+            height: 2,
+            type: 'residential',
+            style: Math.floor(3 * Math.random()) + 1,
             isUpdated: true,
             update() {
                 if (Math.random() < 0.01) {
@@ -21,6 +23,8 @@ export default {
             id: 'commercial',
             height: 2,
             isUpdated: true,
+            type: 'commercial',
+            style: Math.floor(3 * Math.random()) + 1,
             update() {
                 if (Math.random() < 0.01) {
                     if (this.height < 10) {
@@ -34,8 +38,10 @@ export default {
     'industrial': () => {
         return {
             id: 'industrial',
-            height: 1,
+            height: 2,
             isUpdated: true,
+            type: 'industrial',
+            style: Math.floor(3 * Math.random()) + 1,
             update() {
                 if (Math.random() < 0.01) {
                     if (this.height < 5) {

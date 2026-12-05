@@ -129,7 +129,7 @@ function App() {
     let selectedObject: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap> | undefined = undefined
 
     let terrainMeshes: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>[][] = []
-    let buildingMeshes: (Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap> | undefined)[][] = []
+    let buildingMeshes: (Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap> | Mesh<BoxGeometry, MeshLambertMaterial[], Object3DEventMap> | undefined)[][] = []
 
     const initializeTerrain = (city: City) => {
       scene.clear()
@@ -143,7 +143,6 @@ function App() {
           // add that mesh to the scene & the meshes array
           // grass geometry
           const grassMesh = terrainAssets[terrainId](x, y)
-          grassMesh.receiveShadow = true
           scene.add(grassMesh)
           col.push(grassMesh)
         }
@@ -189,8 +188,8 @@ function App() {
           if (tile.building && tile.building.isUpdated) {
             scene.remove(existingBuildingMesh as Object3D<Object3DEventMap>)
             buildingMeshes[x][y] = createAssetInstance(tile.building.id, x, y, tile.building)
-            buildingMeshes[x][y]!.castShadow = true
-            buildingMeshes[x][y]!.receiveShadow = true
+            // buildingMeshes[x][y]!.castShadow = true
+            // buildingMeshes[x][y]!.receiveShadow = true
             scene.add(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
             tile.building.isUpdated = false
           }
