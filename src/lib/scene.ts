@@ -14,7 +14,7 @@ import {
     PCFSoftShadowMap,
     CameraHelper
 } from 'three'
-import type { City } from './utils'
+import type { City } from '@/@types/city'
 import { createAssetInstance, terrainAssets } from './assets'
 import { setupCamera } from './camera-manager'
 
@@ -97,7 +97,7 @@ const createScene = (renderTarget: React.RefObject<HTMLDivElement | null>, isLef
 
                 if (tile.building && tile.building.isUpdated) {
                     scene.remove(existingBuildingMesh as Object3D<Object3DEventMap>)
-                    buildingMeshes[x][y] = createAssetInstance(tile.building.id, x, y, tile.building)
+                    buildingMeshes[x][y] = createAssetInstance(tile.building.type!, x, y, tile.building)
                     // buildingMeshes[x][y]!.castShadow = true
                     // buildingMeshes[x][y]!.receiveShadow = true
                     scene.add(buildingMeshes[x][y] as Object3D<Object3DEventMap>)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   type Object3DEventMap,
   type WebGLRenderer,
@@ -6,16 +6,22 @@ import {
   Mesh,
   MeshLambertMaterial,
 } from 'three'
-import { createCity } from '@/lib/utils'
+import { createCity } from '@/lib/city'
 import type { Tool } from './@types/city'
 import buildingFactory from '@/lib/building'
 import { createScene } from '@/lib/scene'
 import { Button } from './components/ui/button'
 import { PerformanceMonitor } from './components/performance-monitor'
-import { Pause } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
+import { CityInfoPanel } from './components/city-info-panel'
 
 function App() {
+  // states
   const [renderer, setRenderer] = useState<WebGLRenderer | null>(null)
+  const [isPaused, setIsPaused] = useState(false)
+  const [population, setPopulation] = useState(0)
+  const [selectedTileHTML, setSelectedTileHTML] = useState<string | null>(null)
+  // refs
   const isLeftMouseDown = useRef<boolean>(false)
   const isRightMouseDown = useRef<boolean>(false)
   const renderTarget = useRef<HTMLDivElement>(null)
@@ -24,20 +30,32 @@ function App() {
   const scene = useRef<ReturnType<typeof createScene> | null>(null)
   const city = useRef<ReturnType<typeof createCity> | null>(null)
 
+  const pause = () => {
+    if (!scene.current) return
+    if (isPaused) {
+      scene.current.start()
+      setIsPaused(false)
+    } else {
+      scene.current.stop()
+      setIsPaused(true)
+    }
+  }
+
   const useActiveTool = (object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap> | undefined) => {
     if (!object || !scene.current || !city.current) return
     const { x, y } = object.userData
-    const tile = city.current.data[x][y]
+    const tile = city.current.data[x]?.[y]
     const tool = activeTool.current
     if (tool === 'select') {
       scene.current.setActiveObject(object)
-    } if (tool === 'bulldoze') {
+      setSelectedTileHTML(tile?.toHTML() ?? null)
+    } else if (tool === 'bulldoze') {
       // remove existing building
-      tile.building = undefined
-    } else if (!tile.building) {
-      // place building
-      if (!tool) return
-      tile.building = buildingFactory[tool]()
+      if (tile) tile.removeBuilding()
+    } else {
+      // place building only if there is no existing building and a tool is selected
+      if (!tool || tile?.building) return
+      tile.placeBuilding(buildingFactory[tool]())
     }
     scene.current.update(city.current)
   }
@@ -50,12 +68,6 @@ function App() {
     if (e.button === 0) {
       const selectedObject = scene.current.getSelectedObject(e)
       useActiveTool(selectedObject)
-      //  temporary remove later
-      if (selectedObject && city.current) {
-        const { x, y } = selectedObject.userData
-        const tile = city.current.data[x][y]
-        console.log(JSON.stringify(tile))
-      }
     }
     // if the right mouse button is clicked, move the camera
     if (e.button === 2) {
@@ -91,6 +103,7 @@ function App() {
       if (!scene.current || !city.current) return
       city.current.update()
       scene.current.update(city.current)
+      setPopulation(city.current.getPopulation())
     }, 1000)
 
     scene.current.start()
@@ -119,20 +132,21 @@ function App() {
     }
   }, [])
 
-  const toolbar = [
+  const toolbar = useMemo(() => [
     { onClick: () => { activeTool.current = 'select' }, name: 'Select' },
     { onClick: () => { activeTool.current = 'residential' }, name: 'Residential' },
     { onClick: () => { activeTool.current = 'bulldoze' }, name: 'Bulldoze' },
     { onClick: () => { activeTool.current = 'commercial' }, name: 'Commercial' },
     { onClick: () => { activeTool.current = 'industrial' }, name: 'Industrial' },
     { onClick: () => { activeTool.current = 'road' }, name: 'Road' },
-  ]
+  ], [])
 
   return (
     <main className="font-mono">
+      {/* Toolbar */}
       <div className='bottom-0 left-0 fixed z-50 flex gap-2 p-2 rounded-md bg-white/50 shadow-lg backdrop-blur'>
-        <Button className='ui-button' ref={pauseRef}>
-          <Pause />
+        <Button className='ui-button' ref={pauseRef} onClick={pause}>
+          {isPaused ? <Play /> : <Pause />}
         </Button>
         {toolbar.map(({ onClick, name }) => (
           <Button key={name} onClick={onClick}>
@@ -140,13 +154,22 @@ function App() {
           </Button>
         ))}
       </div>
+      {/* Main game renderer */}
       <div
         onContextMenu={(e) => e.preventDefault()}
         className='w-full h-screen'
         ref={renderTarget}
+        aria-label="Game Renderer"
       />
+      {/* Performance Monitor */}
       <PerformanceMonitor renderer={renderer} scene={scene.current?.scene ?? null} />
-    </main>
+      {/* City Info Panel */}
+      <CityInfoPanel population={population} />
+      {/* Info Overlay when clicking on a tile */}
+      <div aria-label="info-overlay" className="absolute right-0 bottom-0 z-50 min-w-44 rounded-md border border-white/10 bg-gray-950/85 p-3 text-xs text-white shadow-lg backdrop-blur">
+        <div aria-label="info-overlay-details" dangerouslySetInnerHTML={{ __html: selectedTileHTML ?? '<p>No tile selected</p>' }} />
+      </div>
+    </main >
   )
 }
 

@@ -1,14 +1,22 @@
-import type { Building, Tool } from "@/@types/city"
+import type { Building, City, Tool } from "@/@types/city"
+import { createCitizen } from "./citizen"
 
 export default {
     'residential': () => {
         return {
-            id: 'residential',
+            id: crypto.randomUUID(),
             height: 2,
             type: 'residential',
             style: Math.floor(3 * Math.random()) + 1,
             isUpdated: true,
-            update() {
+            residents: [] as NonNullable<Building['residents']>,
+            maxResidents: 10,
+            update(city: City) {
+                if (this.residents && this.residents.length < this.maxResidents!) {
+                    const resident = createCitizen(this)
+                    this.residents.push(resident)
+                    city.citizens.push(resident)
+                }
                 if (Math.random() < 0.01) {
                     if (this.height < 50) {
                         this.height += 1
@@ -20,12 +28,12 @@ export default {
     },
     'commercial': () => {
         return {
-            id: 'commercial',
+            id: crypto.randomUUID(),
             height: 2,
             isUpdated: true,
             type: 'commercial',
             style: Math.floor(3 * Math.random()) + 1,
-            update() {
+            update(_: City) {
                 if (Math.random() < 0.01) {
                     if (this.height < 10) {
                         this.height += 1
@@ -37,12 +45,12 @@ export default {
     },
     'industrial': () => {
         return {
-            id: 'industrial',
+            id: crypto.randomUUID(),
             height: 2,
             isUpdated: true,
             type: 'industrial',
             style: Math.floor(3 * Math.random()) + 1,
-            update() {
+            update(_: City) {
                 if (Math.random() < 0.01) {
                     if (this.height < 5) {
                         this.height += 1
@@ -54,10 +62,11 @@ export default {
     },
     'road': () => {
         return {
-            id: 'road',
+            id: crypto.randomUUID(),
+            type: 'road',
             height: 0.5,
             isUpdated: true,
-            update() {
+            update(_: City) {
                 // Roads do not change over time
                 this.isUpdated = false
             }

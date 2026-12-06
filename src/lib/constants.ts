@@ -13,7 +13,34 @@ const ROTATION_SENSITIVITY = 0.5
 const ZOOM_SENSITIVITY = 0.02
 const PAN_SENSITIVITY = -0.01
 
+const firstNames = [
+    // Young Female Names
+    'Emma', 'Olivia', 'Ava', 'Sophia', 'Isabella',
+
+    // Young Male Names
+    'Liam', 'Noah', 'William', 'James', 'Benjamin',
+
+    // Old Female Names
+    'Elizabeth', 'Margaret', 'Alice', 'Dorothy', 'Eleanor',
+
+    // Old Male Names
+    'John', 'Robert', 'William', 'Charles', 'Henry',
+
+    // Gender-neutral Names
+    'Alex', 'Taylor', 'Jordan', 'Casey', 'Robin'
+];
+
+const lastNames = [
+    'Smith', 'Johnson', 'Williams', 'Jones', 'Brown',
+    'Davis', 'Miller', 'Wilson', 'Moore', 'Taylor',
+    'Anderson', 'Thomas', 'Jackson', 'White', 'Harris',
+    'Clark', 'Lewis', 'Walker', 'Hall', 'Young',
+    'Lee', 'King', 'Wright', 'Adams', 'Green'
+];
+
 export {
+    firstNames,
+    lastNames,
     LEFT_MOUSE_BUTTON,
     RIGHT_MOUSE_BUTTON,
     MAX_CAMERA_RADIUS,

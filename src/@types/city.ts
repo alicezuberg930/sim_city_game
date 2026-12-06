@@ -3,6 +3,10 @@
 // Tier 3: Small apartment building.
 // Tier 4: Large apartment block.
 // Tier 5: Small skyscraper.
+
+import type { createCity } from "@/lib/city"
+import type { Citizen } from "./citizen"
+
 // Tier 6: Large, fully developed skyscraper
 export type BuildingType = 'residential' | 'commercial' | 'industrial' | 'road'
 
@@ -11,10 +15,14 @@ export type TerrainType = 'grass'
 export type Tool = 'bulldoze' | 'residential' | 'commercial' | 'industrial' | 'road' | 'select'
 
 export type Building = {
-    id: BuildingType
+    id: string
     height: number
-    update: () => void
+    update: (city: City) => void
     isUpdated: boolean
     type?: BuildingType
-    style?: number
+    style?: number,
+    residents?: Citizen[],
+    maxResidents?: number
 }
+
+export type City = ReturnType<typeof createCity> 

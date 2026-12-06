@@ -129,11 +129,11 @@ const buildingAssets = {
     },
 }
 
-const createAssetInstance = (assetId: BuildingType, x: number, y: number, data: Building) => {
-    if (assetId === 'road') {
-        return buildingAssets[assetId](x, y)
+const createAssetInstance = (assetType: BuildingType, x: number, y: number, data: Building) => {
+    if (assetType === 'road') {
+        return buildingAssets[assetType](x, y)
     }
-    return buildingAssets[assetId](x, y, data)
+    return buildingAssets[assetType](x, y, data)
 }
 
 const createZoneMesh = (x: number, y: number, data: Building) => {
