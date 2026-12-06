@@ -38,9 +38,27 @@ const lastNames = [
     'Lee', 'King', 'Wright', 'Adams', 'Green'
 ];
 
+// Arrays of words to construct the company names
+const companyPrefixes = ['Apex', 'Vortex', 'Synergy', 'Nova', 'Quantum', 'Hyper', 'Epic', 'Prime', 'Zenith', 'Astral'];
+
+const companySuffixes = ['Dynamics', 'Solutions', 'Technologies', 'Enterprises', 'Innovations', 'Industries', 'Manufacturing', 'Corp', 'Group', 'Ventures'];
+
+const companyTypes = ['LLC', 'Inc.', 'Co.', 'Industries', 'Enterprises', 'Ltd.'];
+
+// Arrays of words to construct the business names
+const commercialPrefixes = ['Elite', 'Prime', 'Golden', 'Star', 'Pinnacle', 'Dynamic', 'Infinite', 'Supreme', 'Ultimate', 'Master'];
+const commercialSuffixes = ['Commerce', 'Trade', 'Ventures', 'Enterprises', 'Group', 'World', 'Market', 'Emporium', 'Exchange', 'Hub'];
+const commericalTypes = ['LLC', 'Inc.', 'Co.', 'Ltd.', 'Corporation'];
+
 export {
     firstNames,
     lastNames,
+    companyPrefixes,
+    companySuffixes,
+    companyTypes,
+    commercialPrefixes,
+    commercialSuffixes,
+    commericalTypes,
     LEFT_MOUSE_BUTTON,
     RIGHT_MOUSE_BUTTON,
     MAX_CAMERA_RADIUS,

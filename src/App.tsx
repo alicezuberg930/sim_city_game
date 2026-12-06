@@ -44,7 +44,7 @@ function App() {
   const useActiveTool = (object: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap> | undefined) => {
     if (!object || !scene.current || !city.current) return
     const { x, y } = object.userData
-    const tile = city.current.data[x]?.[y]
+    const tile = city.current.tiles[x]?.[y]
     const tool = activeTool.current
     if (tool === 'select') {
       scene.current.setActiveObject(object)
@@ -55,7 +55,7 @@ function App() {
     } else {
       // place building only if there is no existing building and a tool is selected
       if (!tool || tile?.building) return
-      tile.placeBuilding(buildingFactory[tool]())
+      tile.placeBuilding(buildingFactory[tool](x, y))
     }
     scene.current.update(city.current)
   }
@@ -166,7 +166,7 @@ function App() {
       {/* City Info Panel */}
       <CityInfoPanel population={population} />
       {/* Info Overlay when clicking on a tile */}
-      <div aria-label="info-overlay" className="absolute right-0 bottom-0 z-50 min-w-44 rounded-md border border-white/10 bg-gray-950/85 p-3 text-xs text-white shadow-lg backdrop-blur">
+      <div aria-label="info-overlay" className="absolute right-0 bottom-0 z-50 min-w-44 max-h-1/2 overflow-y-auto rounded-md border border-white/10 bg-gray-950/85 p-3 text-xs text-white shadow-lg backdrop-blur">
         <div aria-label="info-overlay-details" dangerouslySetInnerHTML={{ __html: selectedTileHTML ?? '<p>No tile selected</p>' }} />
       </div>
     </main >

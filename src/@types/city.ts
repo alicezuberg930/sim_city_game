@@ -16,13 +16,21 @@ export type Tool = 'bulldoze' | 'residential' | 'commercial' | 'industrial' | 'r
 
 export type Building = {
     id: string
+    x: number
+    y: number
+    name: string
     height: number
     update: (city: City) => void
     isUpdated: boolean
     type?: BuildingType
     style?: number,
     residents?: Citizen[],
-    maxResidents?: number
+    maxResidents?: number,
+    workers?: Citizen[],
+    maxWorkers?: number
+    numberOfJobsAvailable?: () => number
+    numberOfJobsFilled?: () => number
+    dispose: () => void
 }
 
 export type City = ReturnType<typeof createCity> 

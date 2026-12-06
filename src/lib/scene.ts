@@ -48,7 +48,7 @@ const createScene = (renderTarget: React.RefObject<HTMLDivElement | null>, isLef
         for (let x = 0; x < city.size; x++) {
             const col: Mesh<BoxGeometry, MeshLambertMaterial, Object3DEventMap>[] = []
             for (let y = 0; y < city.size; y++) {
-                const terrainId = city.data[x][y].terrainId
+                const terrainId = city.tiles[x][y].terrainId
                 // load the mesh/3D object corresponding to the tile at {x,y}
                 // add that mesh to the scene & the meshes array
                 // grass geometry
@@ -89,7 +89,7 @@ const createScene = (renderTarget: React.RefObject<HTMLDivElement | null>, isLef
         for (let x = 0; x < city.size; x++) {
             for (let y = 0; y < city.size; y++) {
                 const existingBuildingMesh = buildingMeshes[x][y]
-                const tile = city.data[x][y]
+                const tile = city.tiles[x][y]
                 if (existingBuildingMesh && !tile.building) {
                     scene.remove(buildingMeshes[x][y] as Object3D<Object3DEventMap>)
                     buildingMeshes[x][y] = undefined
