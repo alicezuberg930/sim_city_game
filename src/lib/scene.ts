@@ -14,7 +14,7 @@ import {
     PCFSoftShadowMap,
     CameraHelper
 } from 'three'
-import type { City } from '@/@types/city'
+import type { City } from '@/@types'
 import { createAssetInstance, terrainAssets } from './assets'
 import { setupCamera } from './camera-manager'
 

@@ -1,4 +1,5 @@
-import type { Building, TerrainType } from "./city";
+import type { Building } from "./building";
+import type { TerrainType } from "./city";
 
 export type Tile = {
     id: string

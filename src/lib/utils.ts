@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { commercialPrefixes, commercialSuffixes, commericalTypes, companyPrefixes, companySuffixes, companyTypes } from './constants'
+import { commercialPrefixes, commercialSuffixes, commericalTypes, companyPrefixes, companySuffixes, companyTypes, firstNames, lastNames } from './constants'
 
 const cn = (...inputs: ClassValue[]) => {
     return twMerge(clsx(inputs))
@@ -20,4 +20,10 @@ const generateCommercialName = () => {
     return prefix + ' ' + suffix + ' ' + companyType;
 }
 
-export { cn, generateCompanyName, generateCommercialName }
+const generateRandomName = () => {
+    const randomFirstName = firstNames[Math.floor(Math.random() * firstNames.length)]
+    const randomLastName = lastNames[Math.floor(Math.random() * lastNames.length)]
+    return randomFirstName + ' ' + randomLastName
+}
+
+export { cn, generateCompanyName, generateCommercialName, generateRandomName }

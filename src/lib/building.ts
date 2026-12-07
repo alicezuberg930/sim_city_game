@@ -1,4 +1,4 @@
-import type { Building, City, Tool } from "@/@types/city"
+import type { Building, City, Tool } from "@/@types"
 import { createCitizen } from "./citizen"
 import { generateCommercialName, generateCompanyName } from "./utils"
 

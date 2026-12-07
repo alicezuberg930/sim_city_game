@@ -1,4 +1,5 @@
-import type { Building, City } from "./city";
+import type { Building } from "./building";
+import type { City } from "./city";
 
 export type CitizenState = 'employed' | 'unemployed'
 

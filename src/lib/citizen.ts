@@ -1,14 +1,8 @@
-import type { Building, City } from "@/@types/city"
-import { firstNames, lastNames } from "./constants"
-import type { Citizen } from "@/@types/citizen"
+import type { Building, City } from "@/@types"
+import type { Citizen } from "@/@types"
+import { generateRandomName } from "./utils"
 
 const createCitizen = (house: Building) => {
-    const generateRandomName = () => {
-        const randomFirstName = firstNames[Math.floor(Math.random() * firstNames.length)]
-        const randomLastName = lastNames[Math.floor(Math.random() * lastNames.length)]
-        return randomFirstName + ' ' + randomLastName
-    }
-
     return {
         name: generateRandomName(),
         age: 1 + Math.floor(Math.random() * 100),

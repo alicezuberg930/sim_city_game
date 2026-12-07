@@ -7,13 +7,14 @@ import {
   MeshLambertMaterial,
 } from 'three'
 import { createCity } from '@/lib/city'
-import type { Tool } from './@types/city'
+import type { Tool } from './@types'
 import buildingFactory from '@/lib/building'
 import { createScene } from '@/lib/scene'
 import { Button } from './components/ui/button'
 import { PerformanceMonitor } from './components/performance-monitor'
-import { Pause, Play } from 'lucide-react'
+import { Factory, House, MousePointerClick, Pause, Play, Road, Shredder, Store } from 'lucide-react'
 import { CityInfoPanel } from './components/city-info-panel'
+import { Tooltip, TooltipContent, TooltipTrigger } from './components/ui/tooltip'
 
 function App() {
   // states
@@ -133,12 +134,12 @@ function App() {
   }, [])
 
   const toolbar = useMemo(() => [
-    { onClick: () => { activeTool.current = 'select' }, name: 'Select' },
-    { onClick: () => { activeTool.current = 'residential' }, name: 'Residential' },
-    { onClick: () => { activeTool.current = 'bulldoze' }, name: 'Bulldoze' },
-    { onClick: () => { activeTool.current = 'commercial' }, name: 'Commercial' },
-    { onClick: () => { activeTool.current = 'industrial' }, name: 'Industrial' },
-    { onClick: () => { activeTool.current = 'road' }, name: 'Road' },
+    { onClick: () => { activeTool.current = 'select' }, name: 'Select', icon: <MousePointerClick /> },
+    { onClick: () => { activeTool.current = 'residential' }, name: 'Residential', icon: <House /> },
+    { onClick: () => { activeTool.current = 'bulldoze' }, name: 'Bulldoze', icon: <Shredder /> },
+    { onClick: () => { activeTool.current = 'commercial' }, name: 'Commercial', icon: <Store /> },
+    { onClick: () => { activeTool.current = 'industrial' }, name: 'Industrial', icon: <Factory /> },
+    { onClick: () => { activeTool.current = 'road' }, name: 'Road', icon: <Road /> },
   ], [])
 
   return (
@@ -148,10 +149,18 @@ function App() {
         <Button className='ui-button' ref={pauseRef} onClick={pause}>
           {isPaused ? <Play /> : <Pause />}
         </Button>
-        {toolbar.map(({ onClick, name }) => (
-          <Button key={name} onClick={onClick}>
-            {name}
-          </Button>
+        {toolbar.map(({ onClick, name, icon }) => (
+          <Tooltip>
+            <TooltipTrigger render={
+              <Button key={name} onClick={onClick}>
+                {icon}
+              </Button>
+            }
+            />
+            <TooltipContent>
+              <span>{name}</span>
+            </TooltipContent>
+          </Tooltip>
         ))}
       </div>
       {/* Main game renderer */}

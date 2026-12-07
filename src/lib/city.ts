@@ -1,23 +1,9 @@
-import type { Tile } from "@/@types/tile"
 import { createTile } from "./tile"
-import type { Citizen } from "@/@types/citizen"
+import type { Citizen, Tile } from "@/@types"
 
 const createCity = (size: number) => {
     const tiles: Tile[][] = []
     const citizens: Citizen[] = []
-
-    // const initialize = () => {
-    // for (let x = 0; x < size; x++) {
-    // const col: { x: number; y: number }[] = []
-    // for (let y = 0; y < size; y++) {
-    // const tile = { x, y }
-    // col.push(tile)
-    // }
-    // data.push(col)
-    // }
-    // }
-
-    // initialize()
 
     for (let x = 0; x < size; x++) {
         const col: Tile[] = []
