@@ -50,6 +50,10 @@ const commercialPrefixes = ['Elite', 'Prime', 'Golden', 'Star', 'Pinnacle', 'Dyn
 const commercialSuffixes = ['Commerce', 'Trade', 'Ventures', 'Enterprises', 'Group', 'World', 'Market', 'Emporium', 'Exchange', 'Hub'];
 const commericalTypes = ['LLC', 'Inc.', 'Co.', 'Ltd.', 'Corporation'];
 
+// Arrays of different name components
+const buildingPrefixes = ['Emerald', 'Ivory', 'Crimson', 'Opulent', 'Celestial', 'Enchanted', 'Serene', 'Whispering', 'Stellar', 'Tranquil'];
+const buildingSuffixes = ['Tower', 'Residence', 'Manor', 'Court', 'Plaza', 'House', 'Mansion', 'Place', 'Villa', 'Gardens'];
+
 export {
     firstNames,
     lastNames,
@@ -59,6 +63,8 @@ export {
     commercialPrefixes,
     commercialSuffixes,
     commericalTypes,
+    buildingPrefixes,
+    buildingSuffixes,
     LEFT_MOUSE_BUTTON,
     RIGHT_MOUSE_BUTTON,
     MAX_CAMERA_RADIUS,

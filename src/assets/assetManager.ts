@@ -15,17 +15,17 @@ import models from './models'
 export class AssetManager {
     private textureLoader = new TextureLoader()
     private modelLoader = new GLTFLoader()
-    public modelCount: number
-    public loadedModelCount: number
-    public onLoad: () => void
+    modelCount: number
+    loadedModelCount: number
+    onLoad: () => void
 
-    private textures = {
+    textures = {
         'base': this.#loadTexture(`./textures/base.png`),
         'specular': this.#loadTexture(`./textures/specular.png`),
         'grid': this.#loadTexture(`./textures/grid.png`),
     }
 
-    public statusIcons = {
+    statusIcons = {
         'no-power': this.#loadTexture(`./statusIcons/no-power.png`, true),
         'no-road-access': this.#loadTexture(`./statusIcons/no-road-access.png`, true)
     }
@@ -48,9 +48,9 @@ export class AssetManager {
      * @param {string} name The name of the mesh to retrieve
      * @param {Object} simObject The SimObject object that corresponds to this mesh
      * @param {boolean} transparent True if materials should be transparent. Default is false.
-     * @returns {THREE.Mesh}
+     * @returns {THREE.Group}
      */
-    getModel(name: string, simObject: Object, transparent: boolean = false) {
+    getModel(name: string, simObject: Object, transparent: boolean = false): Group {
         const mesh = this.models[name].clone()
 
         // Clone materials so each object has a unique material

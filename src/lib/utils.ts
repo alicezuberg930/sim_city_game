@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { commercialPrefixes, commercialSuffixes, commericalTypes, companyPrefixes, companySuffixes, companyTypes, firstNames, lastNames } from './constants'
+import { buildingPrefixes, buildingSuffixes, commercialPrefixes, commercialSuffixes, commericalTypes, companyPrefixes, companySuffixes, companyTypes, firstNames, lastNames } from './constants'
 
 const cn = (...inputs: ClassValue[]) => {
     return twMerge(clsx(inputs))
@@ -26,4 +26,11 @@ const generateRandomName = () => {
     return randomFirstName + ' ' + randomLastName
 }
 
-export { cn, generateCompanyName, generateCommercialName, generateRandomName }
+// Function to generate a random building name
+function generateBuildingName() {
+    const prefix = buildingPrefixes[Math.floor(Math.random() * buildingPrefixes.length)];
+    const suffix = buildingSuffixes[Math.floor(Math.random() * buildingSuffixes.length)];
+    return prefix + ' ' + suffix;
+}
+
+export { cn, generateCompanyName, generateCommercialName, generateRandomName, generateBuildingName }

@@ -16,7 +16,7 @@ import {
 } from 'three'
 import type { City } from '@/@types'
 import { createAssetInstance, terrainAssets } from './assets'
-import { setupCamera } from './camera-manager'
+import { setupCamera } from './camera'
 
 const createScene = (renderTarget: React.RefObject<HTMLDivElement | null>, isLeftMouseDown: React.MutableRefObject<boolean>, isRightMouseDown: React.MutableRefObject<boolean>) => {
     const scene = new Scene()

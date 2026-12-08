@@ -1,5 +1,5 @@
-import { createTile } from "./tile"
 import type { Citizen, Tile } from "@/@types"
+import { createTile } from "./tile"
 
 const createCity = (size: number) => {
     const tiles: Tile[][] = []
