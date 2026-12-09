@@ -5,8 +5,8 @@ import { DEG2RAD } from 'three/src/math/MathUtils.js';
 export class Road extends Building {
     style: string;
 
-    constructor(x: number | undefined, y: number | undefined) {
-        super(x, y);
+    constructor() {
+        super();
         this.type = 'road';
         this.name = 'Road';
         this.style = 'straight';

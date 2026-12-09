@@ -13,8 +13,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import models from './models'
 
 export class AssetManager {
-    private textureLoader = new TextureLoader()
-    private modelLoader = new GLTFLoader()
+    #textureLoader = new TextureLoader()
+    #modelLoader = new GLTFLoader()
     modelCount: number
     loadedModelCount: number
     onLoad: () => void
@@ -78,7 +78,7 @@ export class AssetManager {
      * @returns {THREE.Texture} A texture object
      */
     #loadTexture(url: string, flipY: boolean = false): Texture<HTMLImageElement, TextureEventMap> {
-        const texture = this.textureLoader.load(url)
+        const texture = this.#textureLoader.load(url)
         texture.colorSpace = SRGBColorSpace
         texture.flipY = flipY
         return texture
@@ -93,7 +93,7 @@ export class AssetManager {
     }: {
         filename: string, scale?: number, rotation?: number, receiveShadow?: boolean, castShadow?: boolean
     }) {
-        this.modelLoader.load(`./models/${filename}`, (glb) => {
+        this.#modelLoader.load(`./models/${filename}`, (glb) => {
             let mesh = glb.scene
 
             mesh.name = filename

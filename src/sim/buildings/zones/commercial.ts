@@ -10,8 +10,8 @@ export class CommercialZone extends Zone {
      */
     jobs: JobsModule = new JobsModule(this);
 
-    constructor(x: number | undefined, y: number | undefined) {
-        super(x, y);
+    constructor() {
+        super();
         this.name = generateCommercialName();
         this.type = BuildingType.commercial;
     }

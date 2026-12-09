@@ -10,8 +10,8 @@ export class ResidentialZone extends Zone {
      */
     residents: ResidentsModule = new ResidentsModule(this);
 
-    constructor(x: number | undefined, y: number | undefined) {
-        super(x, y);
+    constructor() {
+        super();
         this.name = generateBuildingName();
         this.type = BuildingType.residential;
     }

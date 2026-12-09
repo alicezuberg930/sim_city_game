@@ -18,8 +18,8 @@ export class Zone extends Building {
      */
     development: DevelopmentModule = new DevelopmentModule(this);
 
-    constructor(x = 0, y = 0) {
-        super(x, y);
+    constructor() {
+        super();
 
         this.name = 'Zone';
         this.power.required = 10;

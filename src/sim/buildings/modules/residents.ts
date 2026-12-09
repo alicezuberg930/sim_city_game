@@ -1,7 +1,7 @@
 import config from '@/config';
 import { Citizen } from '@/sim/citizen';
 import { City } from '@/sim/city.js';
-import { Zone as ResidentialZone } from '@/sim/buildings/zones/zone';
+import type { ResidentialZone } from '@/sim/buildings/zones/residential';
 import { DevelopmentState } from './development.js';
 import { SimModule } from './simModule.js';
 

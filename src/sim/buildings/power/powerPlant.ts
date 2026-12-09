@@ -13,10 +13,8 @@ export class PowerPlant extends Building {
      */
     powerConsumed = 0;
 
-    constructor();
-    constructor(x: number, y: number);
-    constructor(x = 0, y = 0) {
-        super(x, y);
+    constructor() {
+        super();
         this.type = BuildingType.powerPlant;
     }
 

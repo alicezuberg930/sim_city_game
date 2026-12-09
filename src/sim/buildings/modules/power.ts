@@ -21,8 +21,7 @@ export class PowerModule extends SimModule {
      */
     constructor(powerRequired: number) {
         super();
-        this.required = this.supplied;
-        console.log(powerRequired)
+        this.required = powerRequired;
     }
 
     /**

@@ -140,7 +140,7 @@ export class City extends Group {
 
         // If the tile doesnt' already have a building, place one there
         if (tile && !tile.building) {
-            const building = createBuilding(x, y, buildingType);
+            const building = createBuilding(buildingType);
             tile.setBuilding(building);
             tile.refreshView(this);
 

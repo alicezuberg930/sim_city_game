@@ -1,7 +1,7 @@
 import { BuildingType } from './buildingType';
-import { CommercialZone } from './zones/commercial.js';
-import { ResidentialZone } from './zones/residential.js';
-import { IndustrialZone } from './zones/industrial.js';
+import { CommercialZone } from './zones/commercial';
+import { ResidentialZone } from './zones/residential';
+import { IndustrialZone } from './zones/industrial';
 import { Road } from './transportation/road.js';
 import { Building } from './building';
 import { PowerPlant } from './power/powerPlant';
@@ -9,12 +9,10 @@ import { PowerLine } from './power/powerLine';
 
 /**
  * Creates a new building object
- * @param {number} x The x-coordinate of the building
- * @param {number} y The y-coordinate of the building
  * @param {string} type The building type
  * @returns {Building} A new building object
  */
-export function createBuilding(x: number, y: number, type: string): Building | null {
+export function createBuilding(type: string): Building | null {
     switch (type) {
         case BuildingType.residential:
             return new ResidentialZone();

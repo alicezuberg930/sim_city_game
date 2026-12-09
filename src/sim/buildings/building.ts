@@ -19,7 +19,7 @@ export class Building extends SimObject {
     /**
      * @type {PowerModule}
      */
-    power: PowerModule = new PowerModule(this);
+    power: PowerModule = new PowerModule(0);
     /**
      * @type {RoadAccessModule}
      */
@@ -35,7 +35,7 @@ export class Building extends SimObject {
      */
     #statusIcon: Sprite = new Sprite();
 
-    constructor(_x: number | undefined, _y: number | undefined) {
+    constructor() {
         super();
         this.#statusIcon.visible = false;
         this.#statusIcon.material = new SpriteMaterial({ depthTest: false })
@@ -78,6 +78,10 @@ export class Building extends SimObject {
         } else {
             this.setStatus(null);
         }
+    }
+
+    refreshView(_city: City) {
+        void _city;
     }
 
     dispose() {

@@ -24,13 +24,17 @@ export class InputManager {
     isRightMouseDown: boolean = false;
 
     renderTarget: HTMLDivElement
+    #boundOnMouseDown = this.#onMouseDown.bind(this)
+    #boundOnMouseUp = this.#onMouseUp.bind(this)
+    #boundOnMouseMove = this.#onMouseMove.bind(this)
+    #boundOnContextMenu = (event: MouseEvent) => event.preventDefault()
 
     constructor(renderTarget: HTMLDivElement) {
         this.renderTarget = renderTarget
-        this.renderTarget.addEventListener('mousedown', this.#onMouseDown.bind(this), false);
-        this.renderTarget.addEventListener('mouseup', this.#onMouseUp.bind(this), false);
-        this.renderTarget.addEventListener('mousemove', this.#onMouseMove.bind(this), false);
-        this.renderTarget.addEventListener('contextmenu', (event) => event.preventDefault(), false);
+        this.renderTarget.addEventListener('mousedown', this.#boundOnMouseDown, false);
+        this.renderTarget.addEventListener('mouseup', this.#boundOnMouseUp, false);
+        this.renderTarget.addEventListener('mousemove', this.#boundOnMouseMove, false);
+        this.renderTarget.addEventListener('contextmenu', this.#boundOnContextMenu, false);
     }
 
     /**
@@ -75,5 +79,12 @@ export class InputManager {
         this.isMiddleMouseDown = (event.buttons & 4) !== 0;
         this.mouse.x = event.clientX;
         this.mouse.y = event.clientY;
+    }
+
+    dispose() {
+        this.renderTarget.removeEventListener('mousedown', this.#boundOnMouseDown, false);
+        this.renderTarget.removeEventListener('mouseup', this.#boundOnMouseUp, false);
+        this.renderTarget.removeEventListener('mousemove', this.#boundOnMouseMove, false);
+        this.renderTarget.removeEventListener('contextmenu', this.#boundOnContextMenu, false);
     }
 }

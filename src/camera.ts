@@ -1,67 +1,69 @@
-import * as THREE from 'three';
+import * as THREE from 'three'
+import { CAMERA_SIZE, CITY_SIZE, DEG_2_GRAD } from './lib/constants'
 
 // -- Constants --
-const DEG2RAD = Math.PI / 180.0;
-const RIGHT_MOUSE_BUTTON = 2;
+const RIGHT_MOUSE_BUTTON = 2
 
 // Camera constraints
-const CAMERA_SIZE = 5;
-const MIN_CAMERA_RADIUS = 0.1;
-const MAX_CAMERA_RADIUS = 5;
-const MIN_CAMERA_ELEVATION = 45;
-const MAX_CAMERA_ELEVATION = 45;
+const MIN_CAMERA_RADIUS = 0.1
+const MAX_CAMERA_RADIUS = 5
+const MIN_CAMERA_ELEVATION = 45
+const MAX_CAMERA_ELEVATION = 45
 
 // Camera sensitivity
-const AZIMUTH_SENSITIVITY = 0.2;
-const ELEVATION_SENSITIVITY = 0.2;
-const ZOOM_SENSITIVITY = 0.002;
-const PAN_SENSITIVITY = -0.01;
+const AZIMUTH_SENSITIVITY = 0.2
+const ELEVATION_SENSITIVITY = 0.2
+const ZOOM_SENSITIVITY = 0.002
+const PAN_SENSITIVITY = -0.01
 
-const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const Y_AXIS = new THREE.Vector3(0, 1, 0)
 
 export class CameraManager {
-    camera: THREE.OrthographicCamera;
-    cameraOrigin: THREE.Vector3;
-    cameraRadius: number;
-    cameraAzimuth: number;
-    cameraElevation: number;
+    camera: THREE.OrthographicCamera
+    cameraOrigin: THREE.Vector3
+    cameraRadius: number
+    cameraAzimuth: number
+    cameraElevation: number
     renderTarget: HTMLDivElement
+    #boundOnMouseMove = this.onMouseMove.bind(this)
+    #boundOnMouseScroll = this.onMouseScroll.bind(this)
 
     constructor(renderTarget: HTMLDivElement) {
         this.renderTarget = renderTarget
-        const aspect = this.renderTarget.clientWidth / this.renderTarget.clientHeight;
+        const aspect = this.renderTarget.clientWidth / this.renderTarget.clientHeight
 
         this.camera = new THREE.OrthographicCamera(
             (CAMERA_SIZE * aspect) / -2,
             (CAMERA_SIZE * aspect) / 2,
             CAMERA_SIZE / 2,
-            CAMERA_SIZE / -2, 1, 1000);
-        this.camera.layers.enable(1);
+            CAMERA_SIZE / -2, 1, 1000
+        )
+        this.camera.layers.enable(1)
 
-        this.cameraOrigin = new THREE.Vector3(8, 0, 8);
-        this.cameraRadius = 0.5;
-        this.cameraAzimuth = 225;
-        this.cameraElevation = 45;
+        this.cameraOrigin = new THREE.Vector3(CITY_SIZE / 2, 0, CITY_SIZE / 2)
+        this.cameraRadius = 0.5
+        this.cameraAzimuth = 225
+        this.cameraElevation = 45
 
-        this.updateCameraPosition();
+        this.updateCameraPosition()
 
-        this.renderTarget.addEventListener('wheel', this.onMouseScroll.bind(this), false);
-        this.renderTarget.addEventListener('mousedown', this.onMouseMove.bind(this), false);
-        this.renderTarget.addEventListener('mousemove', this.onMouseMove.bind(this), false);
+        this.renderTarget.addEventListener('wheel', this.#boundOnMouseScroll, false)
+        this.renderTarget.addEventListener('mousedown', this.#boundOnMouseMove, false)
+        this.renderTarget.addEventListener('mousemove', this.#boundOnMouseMove, false)
     }
 
     /**
       * Applies any changes to camera position/orientation
       */
     updateCameraPosition() {
-        this.camera.zoom = this.cameraRadius;
-        this.camera.position.x = 100 * Math.sin(this.cameraAzimuth * DEG2RAD) * Math.cos(this.cameraElevation * DEG2RAD);
-        this.camera.position.y = 100 * Math.sin(this.cameraElevation * DEG2RAD);
-        this.camera.position.z = 100 * Math.cos(this.cameraAzimuth * DEG2RAD) * Math.cos(this.cameraElevation * DEG2RAD);
-        this.camera.position.add(this.cameraOrigin);
-        this.camera.lookAt(this.cameraOrigin);
-        this.camera.updateProjectionMatrix();
-        this.camera.updateMatrixWorld();
+        this.camera.zoom = this.cameraRadius
+        this.camera.position.x = 100 * Math.sin(this.cameraAzimuth * DEG_2_GRAD) * Math.cos(this.cameraElevation * DEG_2_GRAD)
+        this.camera.position.y = 100 * Math.sin(this.cameraElevation * DEG_2_GRAD)
+        this.camera.position.z = 100 * Math.cos(this.cameraAzimuth * DEG_2_GRAD) * Math.cos(this.cameraElevation * DEG_2_GRAD)
+        this.camera.position.add(this.cameraOrigin)
+        this.camera.lookAt(this.cameraOrigin)
+        this.camera.updateProjectionMatrix()
+        this.camera.updateMatrixWorld()
     }
 
     /**
@@ -71,20 +73,20 @@ export class CameraManager {
     onMouseMove(event: MouseEvent) {
         // Handles the rotation of the camera
         if (event.buttons & RIGHT_MOUSE_BUTTON && !event.ctrlKey) {
-            this.cameraAzimuth += -(event.movementX * AZIMUTH_SENSITIVITY);
-            this.cameraElevation += (event.movementY * ELEVATION_SENSITIVITY);
-            this.cameraElevation = Math.min(MAX_CAMERA_ELEVATION, Math.max(MIN_CAMERA_ELEVATION, this.cameraElevation));
+            this.cameraAzimuth += -(event.movementX * AZIMUTH_SENSITIVITY)
+            this.cameraElevation += (event.movementY * ELEVATION_SENSITIVITY)
+            this.cameraElevation = Math.min(MAX_CAMERA_ELEVATION, Math.max(MIN_CAMERA_ELEVATION, this.cameraElevation))
         }
 
         // Handles the panning of the camera
         if (event.buttons & RIGHT_MOUSE_BUTTON && event.ctrlKey) {
-            const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(Y_AXIS, this.cameraAzimuth * DEG2RAD);
-            const left = new THREE.Vector3(1, 0, 0).applyAxisAngle(Y_AXIS, this.cameraAzimuth * DEG2RAD);
-            this.cameraOrigin.add(forward.multiplyScalar(PAN_SENSITIVITY * event.movementY));
-            this.cameraOrigin.add(left.multiplyScalar(PAN_SENSITIVITY * event.movementX));
+            const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(Y_AXIS, this.cameraAzimuth * DEG_2_GRAD)
+            const left = new THREE.Vector3(1, 0, 0).applyAxisAngle(Y_AXIS, this.cameraAzimuth * DEG_2_GRAD)
+            this.cameraOrigin.add(forward.multiplyScalar(PAN_SENSITIVITY * event.movementY))
+            this.cameraOrigin.add(left.multiplyScalar(PAN_SENSITIVITY * event.movementX))
         }
 
-        this.updateCameraPosition();
+        this.updateCameraPosition()
     }
 
     /**
@@ -92,16 +94,22 @@ export class CameraManager {
      * @param {MouseEvent} event Mouse event arguments
      */
     onMouseScroll(event: WheelEvent) {
-        this.cameraRadius *= 1 - (event.deltaY * ZOOM_SENSITIVITY);
-        this.cameraRadius = Math.min(MAX_CAMERA_RADIUS, Math.max(MIN_CAMERA_RADIUS, this.cameraRadius));
+        this.cameraRadius *= 1 - (event.deltaY * ZOOM_SENSITIVITY)
+        this.cameraRadius = Math.min(MAX_CAMERA_RADIUS, Math.max(MIN_CAMERA_RADIUS, this.cameraRadius))
 
-        this.updateCameraPosition();
+        this.updateCameraPosition()
     }
 
     resize() {
-        const aspect = this.renderTarget.clientWidth / this.renderTarget.clientHeight;
-        this.camera.left = (CAMERA_SIZE * aspect) / -2;
-        this.camera.right = (CAMERA_SIZE * aspect) / 2;
-        this.camera.updateProjectionMatrix();
+        const aspect = this.renderTarget.clientWidth / this.renderTarget.clientHeight
+        this.camera.left = (CAMERA_SIZE * aspect) / -2
+        this.camera.right = (CAMERA_SIZE * aspect) / 2
+        this.camera.updateProjectionMatrix()
+    }
+
+    dispose() {
+        this.renderTarget.removeEventListener('wheel', this.#boundOnMouseScroll, false)
+        this.renderTarget.removeEventListener('mousedown', this.#boundOnMouseMove, false)
+        this.renderTarget.removeEventListener('mousemove', this.#boundOnMouseMove, false)
     }
 }

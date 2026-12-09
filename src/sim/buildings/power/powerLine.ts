@@ -14,10 +14,8 @@ const powerLineMaterial = new THREE.LineBasicMaterial({ color: 0 });
 
 export class PowerLine extends Building {
 
-    constructor();
-    constructor(x: number, y: number);
-    constructor(x = 0, y = 0) {
-        super(x, y);
+    constructor() {
+        super();
         this.type = BuildingType.powerLine;
         this.roadAccess.enabled = false;
     }
